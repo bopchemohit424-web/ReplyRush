@@ -1,0 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Challenge } from '../data/challenges';
+import { colors } from '../theme';
+export function PracticeCard({ item, onPress }: { item: Challenge; onPress: () => void }) {
+ return <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.minutes} minutes, ${item.xp} XP`} onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}><View style={[styles.icon, { backgroundColor: `${item.tint}22` }]}><Ionicons name={item.icon} size={21} color={item.tint} /></View><View style={styles.copy}><Text style={styles.title}>{item.title}</Text><Text style={styles.subtitle}>{item.subtitle}</Text></View><View style={styles.meta}><Text style={styles.time}>{item.minutes} min</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} /></View></Pressable>;
+}
+const styles = StyleSheet.create({ card: { minHeight: 79, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.stroke, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed: { transform: [{ scale: 0.985 }], backgroundColor: colors.surfaceRaised }, icon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }, copy: { flex: 1, gap: 4 }, title: { color: colors.text, fontSize: 14, fontWeight: '700' }, subtitle: { color: colors.muted, fontSize: 11 }, meta: { alignItems: 'flex-end', gap: 4 }, time: { color: colors.soft, fontSize: 10, fontWeight: '600' } });
