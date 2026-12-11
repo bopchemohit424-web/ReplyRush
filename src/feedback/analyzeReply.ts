@@ -38,7 +38,7 @@ const vagueReplies = [
 
 /** Scenario wording cues: these are explicit local phrase matches, not semantic or AI scoring. */
 const scenarioRelevance: Record<string, string[]> = {
-  'quick-reply': ['idea', 'interesting', 'conversation', 'part', 'stood out', 'opinion', 'topic', 'follow up', 'question'],
+  'quick-reply': ['interesting idea', 'your idea', 'that idea', 'conversation', 'what part', 'stood out', 'your opinion', 'follow up'],
   'handling-teasing': ['joke', 'teasing', 'presentation', 'funny', 'laugh', 'comment', 'embarrassed', 'hurt', 'not okay'],
   'confident-response': ['teammate', 'interrupt', 'interrupted', 'idea', 'point', 'thought', 'finish', 'cut me off', 'speaking'],
   'everyday-conversation': ['event', 'community', 'meet', 'music', 'conversation', 'been here before', 'enjoy', 'about this event'],
@@ -64,7 +64,16 @@ function normalize(text: string) {
 
 function matchesPhrase(text: string, phrase: string) {
   const normalizedPhrase = normalize(phrase);
-  return normalizedPhrase.length > 0 && (` ${text} `).includes(` ${normalizedPhrase} `);
+  if (!normalizedPhrase) return false;
+  const words = normalizedPhrase.split(' ');
+  const last = words.pop()!;
+  const variants = [last];
+  if (last.length > 3 && last.endsWith('y')) variants.push(`${last.slice(0, -1)}ies`);
+  else if (last.length > 2 && !last.endsWith('s')) variants.push(`${last}s`);
+  if (last.length > 4 && last.endsWith('e')) variants.push(`${last.slice(0, -1)}ing`);
+  else if (last.length > 3) variants.push(`${last}ing`);
+  if (last.length > 3 && !last.endsWith('e')) variants.push(`${last}ed`);
+  return variants.some(variant => (` ${text} `).includes(` ${[...words, variant].join(' ')} `));
 }
 
 function firstMatch(text: string, cues: string[]) {
@@ -85,7 +94,7 @@ export function analyzeReply(answer: string, challenge: Challenge): FeedbackItem
   const sentences = answer.trim().match(/[.!?]+/g)?.length ?? 0;
   const isEmpty = text.length === 0;
   const isVague = vagueReplies.some(pattern => pattern.test(text));
-  const relevanceCues = [...new Set([...(scenarioRelevance[challenge.id] ?? []), ...challenge.relevanceTerms])];
+  const relevanceCues = scenarioRelevance[challenge.id] ?? challenge.relevanceTerms;
   const actionCues = [...new Set([...(scenarioActions[challenge.id] ?? []), ...challenge.directTerms])]
     .filter(cue => !['you', 'what', 'not', 'rather', 'because', 'first', 'will', 'let', 'more', 'think', 'explain'].includes(cue));
   const relevanceCue = firstMatch(text, relevanceCues);

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: replyrush-api-dev
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      - key: REPLYRUSH_ENV
+        value: production
+      - key: REPLYRUSH_RATE_LIMIT_REQUESTS
+        value: "20"
+      - key: REPLYRUSH_RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: REPLYRUSH_FEEDBACK_API_KEY
+        sync: false

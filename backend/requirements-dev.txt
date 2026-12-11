@@ -1,0 +1,13 @@
+-r requirements.txt
+
+# Test-only HTTP client and pytest, plus exact transitive versions.
+httpx2==2.18.1
+httpcore2==2.18.1
+certifi==2026.11.20
+truststore==0.10.5
+pytest==9.2.0
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+pygments==2.21.0

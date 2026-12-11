@@ -4,35 +4,17 @@ import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../src/components/Screen';
 import { useProgress } from '../../src/progress/ProgressProvider';
+import { getWeeklyActivity } from '../../src/progress/progressModel';
 import { colors } from '../../src/theme';
 
 const XP_PER_LEVEL = 800;
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-function dateKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
 export default function ProgressScreen() {
   const { progress } = useProgress();
   const level = Math.floor(progress.xp / XP_PER_LEVEL) + 1;
   const levelXp = progress.xp % XP_PER_LEVEL;
   const progressRatio = levelXp / XP_PER_LEVEL;
   const animatedProgress = useRef(new Animated.Value(0)).current;
-  const today = new Date();
-  const todayKey = dateKey(today);
-  const practicedDates = new Set(progress.practiceHistory.map(record => record.date));
-  if (progress.lastPracticeDate) practicedDates.add(progress.lastPracticeDate);
-  const week = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index);
-    const key = dateKey(date);
-    return {
-      label: WEEKDAYS[date.getDay()],
-      calendarDay: String(date.getDate()),
-      practiced: practicedDates.has(key),
-      today: key === todayKey,
-    };
-  });
+  const week = getWeeklyActivity(progress.practiceHistory, progress.lastPracticeDate);
 
   useEffect(() => {
     Animated.timing(animatedProgress, { toValue: progressRatio, duration: 650, useNativeDriver: false }).start();
@@ -86,7 +68,7 @@ export default function ProgressScreen() {
           <View><Text style={styles.sectionTitle}>Last 7 days</Text><Text style={styles.sectionCaption}>Completed practice by date</Text></View>
           <View style={styles.weekIcon}><Ionicons name="calendar-outline" size={17} color={colors.lilac} /></View>
         </View>
-        <View style={styles.weekGrid}>{week.map((day, index) => <View key={index} style={styles.weekDay}>
+        <View style={styles.weekGrid}>{week.map(day => <View key={day.date} style={styles.weekDay} accessible accessibilityLabel={`${day.label} ${day.calendarDay}: ${day.practiced ? 'practiced' : 'no practice'}${day.today ? ', today' : ''}`}>
           <View style={[styles.dayBar, day.practiced && styles.dayBarActive, day.today && styles.dayBarToday]}>
             {day.practiced ? <Ionicons name="checkmark" size={14} color="#10172B" /> : day.today ? <View style={styles.todayDot} /> : null}
           </View>

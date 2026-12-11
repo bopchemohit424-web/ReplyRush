@@ -1,5 +1,7 @@
 export type PracticeRecord = { challengeId: string; date: string };
 
+export type WeeklyActivityDay = { date: string; label: string; calendarDay: string; practiced: boolean; today: boolean };
+
 export type Progress = {
   schemaVersion: 2;
   xp: number;
@@ -25,6 +27,24 @@ export function localDateKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+/** Last seven local calendar dates, based only on dated saved activity. */
+export function getWeeklyActivity(history: PracticeRecord[], lastPracticeDate: string | null, today = new Date()): WeeklyActivityDay[] {
+  const practicedDates = new Set(history.map(record => record.date));
+  if (isDateKey(lastPracticeDate)) practicedDates.add(lastPracticeDate);
+  const todayKey = localDateKey(today);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index);
+    const key = localDateKey(date);
+    return {
+      date: key,
+      label: ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getDay()],
+      calendarDay: String(date.getDate()),
+      practiced: practicedDates.has(key),
+      today: key === todayKey,
+    };
+  });
 }
 
 export function isDateKey(value: unknown): value is string {

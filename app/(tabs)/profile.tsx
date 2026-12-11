@@ -1,42 +1,18 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '../../src/components/Screen';
 import { useProgress } from '../../src/progress/ProgressProvider';
 import { colors } from '../../src/theme';
-
-const PROFILE_NAME_KEY = '@replyrush/profile-name-v1';
-const DEFAULT_DISPLAY_NAME = 'Ayur';
+import { DEFAULT_DISPLAY_NAME, useProfileName } from '../../src/profile/ProfileNameProvider';
 
 export default function ProfileScreen() {
   const { progress } = useProgress();
-  const [displayName, setDisplayName] = useState(DEFAULT_DISPLAY_NAME);
+  const { displayName, nameLoaded, saveDisplayName } = useProfileName();
   const [draftName, setDraftName] = useState(DEFAULT_DISPLAY_NAME);
-  const [nameLoaded, setNameLoaded] = useState(false);
-  const [nameLoadFailed, setNameLoadFailed] = useState(false);
   const [editorVisible, setEditorVisible] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    AsyncStorage.getItem(PROFILE_NAME_KEY)
-      .then(savedName => {
-        if (!active) return;
-        const cleanName = savedName?.trim();
-        setDisplayName(cleanName || DEFAULT_DISPLAY_NAME);
-      })
-      .catch(error => {
-        if (!active) return;
-        setNameLoadFailed(true);
-        console.warn('Could not load ReplyRush display name', error);
-      })
-      .finally(() => {
-        if (active) setNameLoaded(true);
-      });
-    return () => { active = false; };
-  }, []);
 
   const openEditor = () => {
     if (!nameLoaded) return;
@@ -53,10 +29,8 @@ export default function ProfileScreen() {
     if (saving) return;
     setSaving(true);
     try {
-      await AsyncStorage.setItem(PROFILE_NAME_KEY, cleanName);
-      setDisplayName(cleanName);
+      await saveDisplayName(cleanName);
       setEditorVisible(false);
-      setNameLoadFailed(false);
     } catch (error) {
       Alert.alert('Could not save your name', 'Your existing profile name has been kept. Please try again.');
       console.warn('Could not save ReplyRush display name', error);
@@ -97,7 +71,6 @@ export default function ProfileScreen() {
         ) : (
           <View style={styles.nameLoading}><ActivityIndicator size="small" color={colors.lilac} /><Text style={styles.editHint}>Loading your profile…</Text></View>
         )}
-        {nameLoadFailed ? <Text style={styles.loadNotice}>Couldn’t load the saved name. You can still try editing it.</Text> : null}
       </LinearGradient>
 
       <View style={styles.summaryHeading}>

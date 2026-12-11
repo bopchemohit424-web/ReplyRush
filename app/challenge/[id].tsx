@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { analyzeReply, FeedbackItem } from '../../src/feedback/analyzeReply';
 import { challenges } from '../../src/data/challenges';
@@ -41,8 +41,9 @@ export default function ChallengeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <Stack.Screen options={{ headerShown: false }} />
+      <KeyboardAvoidingView style={styles.keyboardArea} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
       <View style={styles.top}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={8} onPress={() => router.back()} style={styles.back}>
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </Pressable>
         <Text style={styles.step}>PRACTICE SCENARIO</Text>
@@ -82,7 +83,7 @@ export default function ChallengeScreen() {
             <View style={styles.feedbackHeader}>
               <View>
                 <Text style={styles.feedbackTitle}>Your reply review</Text>
-                <Text style={styles.feedbackCaption}>Based on reply length, tone, and scenario word cues</Text>
+                <Text style={styles.feedbackCaption}>Local practice feedback · not AI-generated</Text>
               </View>
               <View style={styles.feedbackBadge}><Ionicons name="sparkles" size={16} color={colors.lilac} /></View>
             </View>
@@ -128,14 +129,16 @@ export default function ChallengeScreen() {
           <Ionicons name={feedback ? 'checkmark' : 'arrow-forward'} size={17} color="#14162C" />
         </Pressable>
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 22 },
+  keyboardArea: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 },
-  back: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderColor: colors.stroke, borderWidth: 1 },
+  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderColor: colors.stroke, borderWidth: 1 },
   topSpacer: { width: 40 },
   step: { color: colors.lilac, fontSize: 9, letterSpacing: 1.1, fontWeight: '700' },
   scroll: { flex: 1 },

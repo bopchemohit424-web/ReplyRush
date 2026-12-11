@@ -3,6 +3,18 @@ node_modules/
 .expo/
 .expo-shared/
 .eas/
+.security-checkpoints/
+
+## Python environments, caches, and generated output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
 
 ## Generated build outputs and caches
 dist/
